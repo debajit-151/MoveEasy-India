@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoveEasy India - Relocation Operating System</title>
+  <meta name="theme-color" content="#0f141c">
+  <meta name="description" content="Relocation Operating System for Students and Freshers moving to tier-1 cities in India.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Top Bar Navigation -->
+    <header>
+      <div class="logo" id="nav-logo">
+        <div class="logo-icon">M</div>
+        <span>MoveEasy India</span>
+      </div>
+      <nav>
+        <ul class="nav-links">
+          <li class="nav-item active" data-target="landing-screen"><a id="link-home">Home</a></li>
+          <li class="nav-item" data-target="dashboard-screen"><a id="link-dashboard">Neighborhoods</a></li>
+          <li class="nav-item" data-target="flatmates-screen"><a id="link-flatmates">Find Roommates</a></li>
+          <li class="nav-item" data-target="chat-screen"><a id="link-chat">Relocation Assistant</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="btn-secondary" id="btn-premium-pass">🔥 Match Pass (₹299)</button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main>
+      <!-- Demo Persona Switcher Banner -->
+      <section class="persona-switcher">
+        <span class="persona-title">✨ Demo Personas:</span>
+        <div class="persona-buttons">
+          <button class="persona-btn active" data-persona="amit" id="persona-amit">Amit (NIT Patna ➔ Wipro)</button>
+          <button class="persona-btn" data-persona="priya" id="persona-priya">Priya (IIT ➔ Google Intern)</button>
+          <button class="persona-btn" data-persona="ananya" id="persona-ananya">Ananya (Pune ➔ Wipro Switcher)</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 1: LANDING PAGE -->
+      <section class="screen active" id="landing-screen">
+        <div class="hero-section">
+          <span class="hero-badge">MoveEasy Operating System</span>
+          <h1 id="hero-main-title">Relocate to your new city, stress-free.</h1>
+          <p id="hero-subtitle">Enter your office or college location. Let our AI recommendation engine find the safest neighborhoods, transit commutes, verified PGs, and compatible roommates.</p>
+
+          <!-- Conversational Search Bar -->
+          <div class="search-container">
+            <div class="search-input-wrapper">
+              <span class="search-prefix">I got a job/internship at:</span>
+              <input type="text" class="search-input" id="search-location-input" placeholder="e.g., Electronic City, Bangalore" value="Electronic City, Bangalore">
+            </div>
+            <button class="search-btn" id="btn-search-go">
+              <span>Go</span> ➔
+            </button>
+          </div>
+
+          <!-- Quick Tags -->
+          <div class="quick-tags">
+            <span class="quick-tag" data-value="Electronic City, Bangalore">Electronic City</span>
+            <span class="quick-tag" data-value="HSR Layout, Bangalore">HSR Layout</span>
+            <span class="quick-tag" data-value="Outer Ring Road, Bangalore">Outer Ring Road</span>
+            <span class="quick-tag" data-value="Indiranagar, Bangalore">Indiranagar</span>
+          </div>
+        </div>
+
+        <!-- Bangalore City Stats Card Deck -->
+        <div class="stats-container">
+          <div class="stat-card">
+            <span class="stat-icon">📍</span>
+            <h3 id="stat-city-count">10,000+</h3>
+            <p>Active Rooms & PGs in Bangalore</p>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">🤝</span>
+            <h3 id="stat-users-count">4,200+</h3>
+            <p>Students & Freshers moving this month</p>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">🛡️</span>
+            <h3 id="stat-verification-count">100%</h3>
+            <p>Verified broker-free listings</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: RECOMMENDATIONS DASHBOARD -->
+      <section class="screen" id="dashboard-screen">
+        <div class="dashboard-layout">
+          
+          <!-- Filters Panel -->
+          <aside class="filter-panel">
+            <h3 id="filters-header">Preferences <span id="active-location-badge">Bangalore</span></h3>
+            
+            <div class="filter-group">
+              <label for="filter-budget">Monthly Rent Budget</label>
+              <input type="range" class="slider-input" id="filter-budget" min="5000" max="25000" step="1000" value="15000">
+              <div class="range-display">
+                <span>Min: ₹5k</span>
+                <strong id="budget-value-display">Max: ₹15,000</strong>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label for="filter-commute-mode">Preferred Travel Mode</label>
+              <select class="filter-select" id="filter-commute-mode">
+                <option value="any">Any Mode</option>
+                <option value="metro">Metro Preferred</option>
+                <option value="cab">Cab / Auto</option>
+                <option value="walk">Walking Distance</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filter-duration">Duration of Stay</label>
+              <select class="filter-select" id="filter-duration">
+                <option value="long">Long-term (1 year+)</option>
+                <option value="short">Short-term Intern (1-3 months)</option>
+                <option value="temp">First-week Temporary Stay</option>
+              </select>
+            </div>
+
+            <button class="btn-accent" style="width: 100%; justify-content: center; margin-top: 1rem;" id="btn-apply-filters">
+              Apply Settings
+            </button>
+          </aside>
+
+          <!-- Main Dashboard Column -->
+          <div class="dashboard-content">
+            <div class="recommendations-header">
+              <div>
+                <h2>Neighborhood Recommendations</h2>
+                <p id="recommendation-subtitle">Showing areas optimized for commute to <strong>Electronic City</strong></p>
+              </div>
+            </div>
+
+            <!-- Real-Time Interactive Map -->
+            <div id="map-canvas" style="height: 380px; border-radius: var(--border-radius-lg); margin-bottom: 2rem; border: 1.5px solid var(--border-color); box-shadow: var(--shadow-glow); z-index: 10;"></div>
+
+            <div class="recs-grid" id="recs-card-container">
+              <!-- Dynamically populated recommended area cards will go here -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SCREEN 3: FLATMATES SEARCH GRID -->
+      <section class="screen" id="flatmates-screen">
+        <div class="flatmate-layout">
+          
+          <!-- Flatmates filter panel -->
+          <aside class="filter-panel">
+            <h3>Roommate Filters</h3>
+            
+            <div class="filter-group">
+              <label for="flatmate-filter-company">Company</label>
+              <select class="filter-select" id="flatmate-filter-company">
+                <option value="all">All Companies</option>
+                <option value="Wipro">Wipro</option>
+                <option value="Infosys">Infosys</option>
+                <option value="Google">Google</option>
+                <option value="TCS">TCS</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="flatmate-filter-college">College / Alumni</label>
+              <select class="filter-select" id="flatmate-filter-college">
+                <option value="all">All Colleges</option>
+                <option value="NIT Patna">NIT Patna</option>
+                <option value="IIT Kharagpur">IIT Kharagpur</option>
+                <option value="VIT Vellore">VIT Vellore</option>
+                <option value="NIT Calicut">NIT Calicut</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="flatmate-filter-lang">Language</label>
+              <select class="filter-select" id="flatmate-filter-lang">
+                <option value="all">Any Language</option>
+                <option value="Hindi">Hindi</option>
+                <option value="English">English</option>
+                <option value="Marathi">Marathi</option>
+                <option value="Tamil">Tamil</option>
+                <option value="Malayalam">Malayalam</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="flatmate-filter-gender">Gender</label>
+              <select class="filter-select" id="flatmate-filter-gender">
+                <option value="all">Any Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+
+            <button class="btn-accent" style="width: 100%; justify-content: center; margin-top: 1rem;" id="btn-clear-flatmate-filters">
+              Reset Filters
+            </button>
+          </aside>
+
+          <!-- Grid panel -->
+          <div class="flatmate-results">
+            <div class="recommendations-header">
+              <div>
+                <h2>Flatmate Network</h2>
+                <p>Matching compatibility scores calculated for your profile</p>
+              </div>
+            </div>
+
+            <div class="flatmate-grid" id="flatmate-grid-container">
+              <!-- Dynamically populated flatmate cards -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SCREEN 4: CHAT ROOMS -->
+      <section class="screen" id="chat-screen">
+        <div class="chat-layout">
+          
+          <!-- Conversations list -->
+          <aside class="chat-sidebar">
+            <div class="chat-sidebar-header">
+              <h3>Inbox</h3>
+            </div>
+            <ul class="chat-list" id="chat-list-container">
+              <!-- Dynamically populated chat user listings -->
+            </ul>
+          </aside>
+
+          <!-- Chat window pane -->
+          <div class="chat-window">
+            
+            <div class="chat-window-header" id="chat-window-header-info">
+              <!-- Header info loaded by JS -->
+            </div>
+
+            <div class="chat-messages-panel" id="chat-messages-panel">
+              <!-- Message bubbles loaded by JS -->
+            </div>
+
+            <div class="chat-input-bar">
+              <input type="text" class="chat-text-input" id="chat-message-input" placeholder="Type a message or ask relocation advice...">
+              <button class="btn-send-chat" id="btn-send-message">➔</button>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Script Imports (Pre-seeded DB first, then Controller app) -->
+  <script src="mockDb.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => console.log('Service Worker registered successfully!', reg.scope))
+          .catch((err) => console.error('Service Worker registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
